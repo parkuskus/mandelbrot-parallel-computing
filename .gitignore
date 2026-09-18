@@ -30,3 +30,6 @@ _deps/
 
 # Extra folder
 /extra/
+
+# Tucil build outputs (jangan commit biner)
+/open_mpi/mpi

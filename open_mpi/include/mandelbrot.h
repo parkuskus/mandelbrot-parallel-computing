@@ -1,8 +1,4 @@
 #pragma once
-// S1 Aufar (FROZEN): inti komputasi Mandelbrot per baris. Tanpa MPI.
-// Logika disalin verbatim dari serial.cpp::mandelbrot, termasuk pemetaan cr/ci.
-// Jangan "perbaiki" rumus: acuan correctness adalah biner serial.
-// Pemilik file ini: S1. S2 memanggil computeRows(), S3 tidak menyentuh file ini.
 
 #include <cmath>
 #include "image.h"

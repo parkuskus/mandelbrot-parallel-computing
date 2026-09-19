@@ -1,6 +1,4 @@
 #pragma once
-// S1 Aufar (FROZEN): wadah gambar BGR + I/O JPG. Disalin dari serial.cpp.
-// Pemilik file ini: S1. S2-S4 hanya memakai, dilarang mengubah.
 
 #include <vector>
 #include <string>

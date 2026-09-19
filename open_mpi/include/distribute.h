@@ -1,9 +1,4 @@
 #pragma once
-// S2 Jason: kontrak pembagian baris antar rank. IMPLEMENTASI MILIK S2.
-// Aturan: blok contiguous seimbang; sisa h % size disebar ke rank kecil.
-//   base = h / size; rem = h % size;
-//   start = rank*base + min(rank, rem); count = base + (rank < rem);
-// S1 tidak memakai file ini. S3 memakai getRowRange() untuk recvcounts/displs.
 
 struct RowRange { int start, end; };  // [start, end)
 

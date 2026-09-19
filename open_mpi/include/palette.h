@@ -1,8 +1,4 @@
 #pragma once
-// S1 Aufar (FROZEN): palet hijau lumut/zaitun pengganti palet serial.
-// Interior himpunan (n == k) tetap hitam (ditangani pemanggil).
-// Pemilik file ini: S1. Berlaku untuk semua tucil (syarat: wajib ganti palet).
-// ponytail: 4-stop lerp manual tanpa tabel/dep baru
 
 inline void getColorPalete(double t, unsigned char& r, unsigned char& g, unsigned char& b) {
     double r1, g1, b1, r2, g2, b2, f;

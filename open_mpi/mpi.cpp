@@ -1,10 +1,13 @@
 // S1 Aufar: skeleton main. Jalan serial (size==1), siap disisipi MPI di S2/S3.
-// S2 Jason: tambah MPI_Init/Rank/Size + getRowRange di blok // S2: di bawah.
+// S2 Jason: MPI_Init/Rank/Size + getRowRange + localBuf per rank (blok // S2:).
 // S3 Bryan: tambah Gatherv + Reduce + saveJPG rank-0 di blok // S3: di bawah.
 
+#include <mpi.h>
 #include <iostream>
 #include <chrono>
 #include <string>
+#include <vector>
+#include <algorithm>
 #include "image.h"
 #include "palette.h"
 #include "mandelbrot.h"
@@ -34,19 +37,28 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // S2: MPI_Init + Rank/Size + getRowRange() akan disisipkan di sini.
-    // Untuk S1: seluruh gambar dihitung lokal.
-    int startRow = 0;
-    int endRow = h;
+    // MPI_Init + Rank/Size + getRowRange().
+    MPI_Init(&argc, &argv);
+    int rank = 0, size = 1;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
 
-    Image res = makeImage(w, h, 3);
+    RowRange range = getRowRange(h, rank, size);
+    int startRow = range.start;
+    int endRow   = range.end;
+    int count    = endRow - startRow;
+
+    // Local buffer per rank dalam heap, diisii via computeRows() untuk dikirim ke rank 0 saat Gatherv
+    std::vector<unsigned char> localBuf(static_cast<size_t>(count) * w * 3);
 
     // S1: timing skeleton. S3 akan tambah Barrier sebelum t0
     // dan Reduce MAX untuk tProc (termasuk Gatherv).
     auto t0 = std::chrono::high_resolution_clock::now();
-    computeRows(startRow, endRow, w, h, k, cR, cI, vW, res.p.data());
+    computeRows(startRow, endRow, w, h, k, cR, cI, vW, localBuf.data());
     auto t1 = std::chrono::high_resolution_clock::now();
-    // S3: MPI_Gatherv ke rank 0 disisipkan tepat sebelum t1.
+
+    Image res = makeImage(w, h, 3);
+    std::copy(localBuf.begin(), localBuf.end(), res.p.begin());
     saveJPG(res, outputFile);
     auto t2 = std::chrono::high_resolution_clock::now();
 
@@ -70,5 +82,7 @@ int main(int argc, char *argv[])
     std::cout << "  Output     : " << tOutput << "\n";
     std::cout << "==============================================================\n";
     std::cout << "\n";
+
+    MPI_Finalize();
     return 0;
 }

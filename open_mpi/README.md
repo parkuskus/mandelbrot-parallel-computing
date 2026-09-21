@@ -133,7 +133,7 @@ Implementasi dipisah menjadi:
 - `include/distribute.h`: pembagian rentang baris;
 - `include/gather.h`: rencana dan operasi gather;
 - `include/image.h`: representasi citra dan penyimpanan JPG;
-- `include/palette.h`: palet hijau lumut/zaitun.
+- `include/palette.h`: palet warna yang sama dengan program serial.
 
 ## 4. Hasil dan Evaluasi
 
@@ -163,26 +163,25 @@ empat VM fisik/virtual dengan kernel dan jaringan host yang terpisah.
 
 ### 4.1 Correctness
 
-Correctness MPI diverifikasi dengan membandingkan SHA-256 berkas JPG dari
-eksekusi dua dan empat proses. Semua pasangan identik secara byte.
+Correctness diverifikasi dengan membandingkan SHA-256 berkas JPG dari
+eksekusi serial, dua proses, dan empat proses. Semua gambar identik secara
+byte untuk setiap test case.
 
-| Test case | MPI-2 = MPI-4 | Awalan SHA-256 |
+| Test case | Serial = MPI-2 = MPI-4 | Awalan SHA-256 |
 | --- | :---: | --- |
-| sprint | Ya | `66e4cdb507c1` |
-| resolution | Ya | `9ac598bb178b` |
-| abyss | Ya | `14c21939fd7f` |
-| chaos | Ya | `a4f6fa060ba7` |
-| needle | Ya | `d34dc5ebf4cb` |
-| denormal | Ya | `f48768d98d59` |
-| universal | Ya | `1b369da9d1e5` |
+| sprint | Ya | `29b928a4ed0c` |
+| resolution | Ya | `61998fa4a4e5` |
+| abyss | Ya | `7fcbfcf11363` |
+| chaos | Ya | `4ab5c36de253` |
+| needle | Ya | `838f6abe7029` |
+| denormal | Ya | `acfd8fb11405` |
+| universal | Ya | `25ecc4e7bd55` |
 
 Kernel MPI mempertahankan pemetaan koordinat, cardioid/bulb check, escape loop,
-dan smoothing dari kode serial. Namun, JPG serial bawaan memakai palet lama,
-sedangkan implementasi MPI memakai palet hijau lumut yang ditetapkan kelompok.
-Oleh karena itu, JPG serial bawaan dan JPG MPI tidak dapat dibandingkan byte
-per byte. Kesamaan byte dua dan empat proses membuktikan bahwa pembagian dan
-penggabungan baris tidak mengubah hasil kernel MPI. Pembandingan byte dengan
-serial baru valid apabila serial reference menggunakan palet yang sama.
+smoothing, dan palet dari kode serial. Kesamaan byte serial, MPI-2, dan MPI-4
+membuktikan bahwa pembagian serta penggabungan baris tidak mengubah hasil.
+Kolom `serial_equals_mpi2`, `serial_equals_mpi4`, dan `mpi2_equals_mpi4` pada
+CSV mencatat pemeriksaan ini secara eksplisit.
 
 ### 4.2 Perbandingan Performa
 
@@ -190,32 +189,32 @@ serial baru valid apabila serial reference menggunakan palet yang sama.
 
 | Test case | Parameter utama (`w×h`, `k`) | Processing (ms) | Output (ms) | Total (ms) |
 | --- | --- | ---: | ---: | ---: |
-| sprint | 1024×1024, 1.000 | 690 | 40 | 730 |
-| resolution | 8192×8192, 500 | 9.518 | 176 | 9.694 |
-| abyss | 2160×2160, 50.000 | 119.498 | 26 | 119.524 |
-| chaos | 2160×2160, 15.000 | 35.296 | 18 | 35.314 |
-| needle | 4096×4096, 20.000 | 63.724 | 66 | 63.790 |
-| denormal | 2160×2160, 30.000 | 32.792 | 17 | 32.809 |
-| universal | 8192×8192, 20.000 | 85.901 | 310 | 86.211 |
+| sprint | 1024×1024, 1.000 | 664 | 51 | 715 |
+| resolution | 8192×8192, 500 | 9.289 | 173 | 9.462 |
+| abyss | 2160×2160, 50.000 | 117.986 | 19 | 118.005 |
+| chaos | 2160×2160, 15.000 | 35.860 | 19 | 35.879 |
+| needle | 4096×4096, 20.000 | 63.117 | 55 | 63.172 |
+| denormal | 2160×2160, 30.000 | 33.086 | 17 | 33.103 |
+| universal | 8192×8192, 20.000 | 85.294 | 307 | 85.601 |
 
 #### MPI
 
 | Test case | Proses | Processing (ms) | Output (ms) | Total (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| sprint | 2 | 410 | 6 | 416 |
-| sprint | 4 | 231 | 6 | 237 |
-| resolution | 2 | 4.364 | 161 | 4.525 |
-| resolution | 4 | 2.283 | 165 | 2.448 |
-| abyss | 2 | 119.833 | 14 | 119.847 |
-| abyss | 4 | 109.281 | 15 | 109.296 |
-| chaos | 2 | 18.813 | 14 | 18.827 |
-| chaos | 4 | 9.962 | 14 | 9.976 |
-| needle | 2 | 62.341 | 71 | 62.412 |
-| needle | 4 | 61.109 | 62 | 61.171 |
-| denormal | 2 | 18.044 | 16 | 18.060 |
-| denormal | 4 | 9.114 | 15 | 9.129 |
-| universal | 2 | 58.670 | 220 | 58.890 |
-| universal | 4 | 41.067 | 236 | 41.303 |
+| sprint | 2 | 388 | 7 | 395 |
+| sprint | 4 | 225 | 8 | 233 |
+| resolution | 2 | 4.125 | 173 | 4.298 |
+| resolution | 4 | 2.121 | 153 | 2.274 |
+| abyss | 2 | 118.660 | 25 | 118.685 |
+| abyss | 4 | 107.672 | 18 | 107.690 |
+| chaos | 2 | 18.240 | 19 | 18.259 |
+| chaos | 4 | 9.414 | 19 | 9.433 |
+| needle | 2 | 61.165 | 52 | 61.217 |
+| needle | 4 | 59.359 | 53 | 59.412 |
+| denormal | 2 | 17.089 | 20 | 17.109 |
+| denormal | 4 | 8.677 | 17 | 8.694 |
+| universal | 2 | 58.829 | 267 | 59.096 |
+| universal | 4 | 41.212 | 252 | 41.464 |
 
 ### 4.3 Speedup dan Efficiency
 
@@ -228,14 +227,14 @@ efficiency(p) = speedup(p) / p
 
 | Test case | Speedup 2 | Efficiency 2 | Speedup 4 | Efficiency 4 |
 | --- | ---: | ---: | ---: | ---: |
-| sprint | 1,683× | 84,1% | 2,987× | 74,7% |
-| resolution | 2,181× | 109,1% | 4,169× | 104,2% |
-| abyss | 0,997× | 49,9% | 1,093× | 27,3% |
-| chaos | 1,876× | 93,8% | 3,543× | 88,6% |
-| needle | 1,022× | 51,1% | 1,043× | 26,1% |
-| denormal | 1,817× | 90,9% | 3,598× | 89,9% |
-| universal | 1,464× | 73,2% | 2,092× | 52,3% |
-| **Rata-rata aritmetika** | **1,577×** | **78,9%** | **2,646×** | **66,2%** |
+| sprint | 1,711× | 85,6% | 2,951× | 73,8% |
+| resolution | 2,252× | 112,6% | 4,380× | 109,5% |
+| abyss | 0,994× | 49,7% | 1,096× | 27,4% |
+| chaos | 1,966× | 98,3% | 3,809× | 95,2% |
+| needle | 1,032× | 51,6% | 1,063× | 26,6% |
+| denormal | 1,936× | 96,8% | 3,813× | 95,3% |
+| universal | 1,450× | 72,5% | 2,070× | 51,7% |
+| **Rata-rata aritmetika** | **1,620×** | **81,0%** | **2,740×** | **68,5%** |
 
 Nilai lebih dari 100% pada `resolution` adalah *superlinear speedup* dalam satu
 pengukuran. Penyebab yang mungkin adalah efek cache, kondisi sistem, dan
@@ -255,9 +254,9 @@ sedangkan piksel dekat batas Mandelbrot dapat membutuhkan ribuan iterasi.
 Karena waktu akhir memakai maksimum semua rank, satu blok baris yang lebih
 berat menahan rank lainnya. Hal ini tampak pada:
 
-- `abyss`, yang hanya meningkat dari 0,997× menjadi 1,093×;
-- `universal`, dengan efficiency MPI-4 sebesar 52,3%;
-- `needle`, yang hanya mencapai 1,043× pada empat proses.
+- `abyss`, yang hanya meningkat dari 0,994× menjadi 1,096×;
+- `universal`, dengan efficiency MPI-4 sebesar 51,7%;
+- `needle`, yang hanya mencapai 1,063× pada empat proses.
 
 Komunikasi `MPI_Gatherv`, sinkronisasi, dan alokasi buffer menambah overhead,
 terutama ketika komputasi per piksel ringan. Waktu output tidak memperoleh
@@ -268,7 +267,7 @@ aman dan deterministik.
 
 Paralelisasi berhasil menghasilkan JPG yang identik untuk dua dan empat proses
 pada seluruh tujuh test case. Pada empat node Docker, rata-rata speedup adalah
-1,577× pada dua proses dan 2,646× pada empat proses. Hasil terbaik muncul ketika
+1,620× pada dua proses dan 2,740× pada empat proses. Hasil terbaik muncul ketika
 beban iterasi tersebar cukup merata, sedangkan distribusi statis per baris
 kurang efektif pada viewport dengan konsentrasi piksel berat di sebagian baris.
 
@@ -285,8 +284,7 @@ MPI dan OpenMP juga dapat dievaluasi pada pekerjaan terpisah, tetapi sengaja
 tidak digunakan pada tugas Open MPI ini karena multithreading dilarang.
 
 Skrip `benchmark.sh` menjalankan seluruh tujuh test case, mencatat timing dan
-checksum ke CSV, serta membersihkan JPG sementara secara otomatis. Satu run
-dapat memerlukan waktu cukup lama karena semua parameter resmi digunakan.
+checksum serial/MPI ke CSV, serta menyimpan JPG dan stdout setiap konfigurasi.
 
 ## 8. Referensi
 

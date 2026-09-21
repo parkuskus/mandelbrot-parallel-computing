@@ -3,7 +3,8 @@
 #include <cmath>
 #include <chrono>
 #include <string>
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/imgcodecs.hpp>
 
 using namespace std;
 

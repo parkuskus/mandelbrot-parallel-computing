@@ -1,0 +1,14 @@
+================ Mandelbrot Fractal Rendering ================
+Program Type : Parallel (MPI)
+------------------------------------------------------
+Width        : 8192
+Height       : 8192
+Max Iteration: 500
+Center Real  : 1
+Center Imag  : 0
+View Width   : 0.5
+------------------------------------------------------
+Timing (ms)
+  Processing : 4364
+  Output     : 161
+======================================================

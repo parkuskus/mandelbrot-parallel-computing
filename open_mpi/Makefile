@@ -1,6 +1,3 @@
-# S1: `make` = compile. Linux/WSL/VM (sesuai spek). Butuh: libopencv-dev + openmpi.
-# ponytail: wildcard header biar S2/S3 (distribute.h/gather.h) otomatis kepakai tanpa edit Makefile
-
 CXX      := mpic++
 CXXFLAGS := -Iinclude $(shell pkg-config --cflags opencv4)
 LDLIBS   := $(shell pkg-config --libs opencv4)

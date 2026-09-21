@@ -85,7 +85,7 @@ extract_timing() {
 }
 
 printf '%s\n' \
-    'case,w,h,k,cR,cI,vW,serial_processing_ms,serial_output_ms,mpi2_processing_ms,mpi2_output_ms,mpi4_processing_ms,mpi4_output_ms,mpi2_sha256,mpi4_sha256,mpi2_equals_mpi4' \
+    'case,w,h,k,cR,cI,vW,serial_processing_ms,serial_output_ms,mpi2_processing_ms,mpi2_output_ms,mpi4_processing_ms,mpi4_output_ms,serial_sha256,mpi2_sha256,mpi4_sha256,serial_equals_mpi2,serial_equals_mpi4,mpi2_equals_mpi4' \
     > "$results_file"
 
 cases=(
@@ -111,11 +111,14 @@ for test_case in "${cases[@]}"; do
 
     serial_processing="$(extract_timing Processing "$serial_report")"
     serial_output="$(extract_timing Output "$serial_report")"
+    serial_sha="$(sha256sum "$serial_image" | awk '{ print $1 }')"
 
     mpi2_processing=''
     mpi2_output=''
     mpi4_processing=''
     mpi4_output=''
+    mpi2_equals_serial=''
+    mpi4_equals_serial=''
     mpi2_sha=''
     mpi4_sha=''
 
@@ -135,10 +138,12 @@ for test_case in "${cases[@]}"; do
             mpi2_processing="$processing"
             mpi2_output="$output"
             mpi2_sha="$checksum"
+            [[ "$checksum" == "$serial_sha" ]] && mpi2_equals_serial='yes' || mpi2_equals_serial='no'
         elif [[ "$process_count" == '4' ]]; then
             mpi4_processing="$processing"
             mpi4_output="$output"
             mpi4_sha="$checksum"
+            [[ "$checksum" == "$serial_sha" ]] && mpi4_equals_serial='yes' || mpi4_equals_serial='no'
         fi
     done
 
@@ -152,7 +157,7 @@ for test_case in "${cases[@]}"; do
     fi
 
     printf '%s\n' \
-        "$label,$w,$h,$k,$cR,$cI,$vW,$serial_processing,$serial_output,$mpi2_processing,$mpi2_output,$mpi4_processing,$mpi4_output,$mpi2_sha,$mpi4_sha,$same" \
+        "$label,$w,$h,$k,$cR,$cI,$vW,$serial_processing,$serial_output,$mpi2_processing,$mpi2_output,$mpi4_processing,$mpi4_output,$serial_sha,$mpi2_sha,$mpi4_sha,$mpi2_equals_serial,$mpi4_equals_serial,$same" \
         >> "$results_file"
 done
 

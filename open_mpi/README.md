@@ -2,7 +2,7 @@
 
 ## Informasi Kelompok
 
-- **ID kelompok:** belum dicantumkan pada repositori
+- **ID kelompok:** 3
 - **Kelas:** IF3130 Sistem Paralel dan Terdistribusi
 
 | Nama | NIM |

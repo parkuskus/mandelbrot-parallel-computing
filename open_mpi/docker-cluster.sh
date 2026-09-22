@@ -49,8 +49,8 @@ start_cluster() {
             --ip "$ip" \
             --cpus 1 \
             --cpuset-cpus "$cpu" \
-            --memory 1g \
-            --memory-swap 1g \
+            --memory 4g \
+            --memory-swap 4g \
             --volume "$repo_dir:/workspace" \
             "$image_name" >/dev/null
     done

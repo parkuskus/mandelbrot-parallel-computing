@@ -34,3 +34,4 @@ _deps/
 # Tucil build outputs (jangan commit biner)
 /open_mpi/mpi
 /open_mpi/test_distribute
+/open_mp/mp

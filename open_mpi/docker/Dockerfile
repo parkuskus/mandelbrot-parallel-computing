@@ -20,10 +20,13 @@ RUN apt-get update \
 # Paket libopencv-dev menyediakan opencv4.pc untuk seluruh modul OpenCV dan
 # menarik banyak dependency yang tidak dipakai. Program ini hanya membutuhkan
 # core, imgproc, dan imgcodecs, jadi metadata pkg-config dibuat minimal.
-RUN printf '%s\n' \
+RUN multiarch="$(gcc -print-multiarch)" \
+    && pcdir="/usr/lib/${multiarch}/pkgconfig" \
+    && mkdir -p "${pcdir}" \
+    && printf '%s\n' \
         'prefix=/usr' \
         'exec_prefix=${prefix}' \
-        'libdir=${exec_prefix}/lib/x86_64-linux-gnu' \
+        "libdir=\${exec_prefix}/lib/${multiarch}" \
         'includedir=${prefix}/include/opencv4' \
         '' \
         'Name: OpenCV' \
@@ -32,7 +35,7 @@ RUN printf '%s\n' \
         'Libs: -L${libdir} -lopencv_imgcodecs -lopencv_imgproc -lopencv_core' \
         'Libs.private: -ldl -lm -lpthread -lrt' \
         'Cflags: -I${includedir}' \
-        > /usr/lib/x86_64-linux-gnu/pkgconfig/opencv4.pc
+        > "${pcdir}/opencv4.pc"
 
 RUN usermod --login mpi --home /home/mpi --move-home ubuntu \
     && groupmod --new-name mpi ubuntu \

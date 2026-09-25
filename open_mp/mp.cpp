@@ -1,19 +1,51 @@
 #include <iostream>
 #include <chrono>
 #include <string>
+#include <cstdlib>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include "include/image.h"
 #include "include/palette.h"
 #include "include/mandelbrot.h"
 
 using namespace std;
 
+namespace {
+int gUsedThreads = 1;
+}
+
 Image mandelbrotOMP(int w, int h, int k, double cR, double cI, double vW) {
     Image out = makeImage(w, h, 3);
     unsigned char* buf = out.p.data();
+    int threadsInRegion = 1;
 
+#ifdef _OPENMP
+    // Keep schedule(runtime) controllable from OMP_SCHEDULE; when the variable
+    // is absent, use the fastest measured abyss schedule from the S2 matrix.
+    if (std::getenv("OMP_SCHEDULE") == nullptr) {
+        omp_set_schedule(omp_sched_static, 1);
+    }
+
+#pragma omp parallel default(none) shared(buf, w, h, k, cR, cI, vW, threadsInRegion)
+    {
+#pragma omp single
+        {
+            threadsInRegion = omp_get_num_threads();
+        }
+
+        // Each thread owns complete rows, so every write goes to a disjoint slice
+        // of the image buffer. schedule(runtime) lets OMP_SCHEDULE drive tests.
+#pragma omp for schedule(runtime)
+        for (int y = 0; y < h; ++y)
+            computeRow(y, w, h, k, cR, cI, vW, buf);
+    }
+#else
     for (int y = 0; y < h; ++y)
         computeRow(y, w, h, k, cR, cI, vW, buf);
+#endif
 
+    gUsedThreads = threadsInRegion;
     return out;
 }
 
@@ -36,8 +68,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    int usedThreads = 1;
-
     auto t0 = chrono::high_resolution_clock::now();
     Image res = mandelbrotOMP(w, h, k, cR, cI, vW);
     auto t1 = chrono::high_resolution_clock::now();
@@ -49,7 +79,7 @@ int main(int argc, char *argv[]) {
 
     cout << "================ Mandelbrot Fractal Rendering ================\n";
     cout << "Program Type : Parallel (OpenMP)\n";
-    cout << "Threads      : " << usedThreads << "\n";
+    cout << "Threads      : " << gUsedThreads << "\n";
     cout << "------------------------------------------------------\n";
     cout << "Width        : " << w << "\n";
     cout << "Height       : " << h << "\n";

@@ -6,7 +6,7 @@ repo_dir="$(cd "$script_dir/.." && pwd)"
 results_file="${1:-$script_dir/output/benchmark-results.csv}"
 artifacts_dir="${ARTIFACTS_DIR:-$(dirname "$results_file")/benchmark}"
 thread_counts="${THREAD_COUNTS:-1 2 4 8}"
-case_filter="${CASES:-sprint resolution denormal}"
+case_filter="${CASES:-sprint resolution abyss chaos needle denormal universal}"
 
 for command_name in g++ pkg-config sha256sum awk; do
     command -v "$command_name" >/dev/null 2>&1 || {

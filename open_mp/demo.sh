@@ -4,7 +4,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "$script_dir/.." && pwd)"
 
-for command_name in git g++ pkg-config; do
+for command_name in g++ pkg-config; do
     command -v "$command_name" >/dev/null 2>&1 || {
         echo "Error: required command '$command_name' was not found." >&2
         exit 1
@@ -16,9 +16,17 @@ pkg-config --exists opencv4 || {
 }
 
 printf '%s\n' '=== Git status ==='
-git -C "$repo_dir" status --short --branch
+if command -v git >/dev/null 2>&1; then
+    git -C "$repo_dir" status --short --branch
+else
+    echo "git is not available in this environment; skipping repository status."
+fi
 printf '%s\n' '=== Recent commits ==='
-git -C "$repo_dir" log -5 --oneline
+if command -v git >/dev/null 2>&1; then
+    git -C "$repo_dir" log -5 --oneline
+else
+    echo "git is not available in this environment; skipping commit log."
+fi
 
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT

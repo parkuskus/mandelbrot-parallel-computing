@@ -89,7 +89,7 @@ for (int y = 0; y < h; ++y)
 
 ## 4. Results and Evaluation
 
-Lingkungan ukur adalah container dari image tucil2-mp dengan 4 CPU yang di-pin ke cpu 0 sampai 3, memori 4 GB, OMP_PROC_BIND diisi close, dan OMP_PLACES diisi cores. Host memakai AMD Ryzen 7 5800H dengan 8 core fisik dan 16 thread logis serta RAM 16 GB. Setiap sel pada tabel berikut memakai waktu Processing dalam milidetik.
+Lingkungan ukur adalah container dari image tucil2-mp dengan 4 CPU yang di-pin ke cpu 0 sampai 3, memori 4 GB, OMP_PROC_BIND diisi close, dan OMP_PLACES diisi cores. Benchmark dijalankan lewat Docker Desktop pada host arm64. Setiap sel pada tabel berikut memakai waktu Processing dalam milidetik.
 
 ### 4.1 Correctness
 
@@ -111,27 +111,27 @@ Kebenaran diverifikasi dengan sha256 antara JPG serial dan JPG paralel pada thre
 
 | Case       | Parameters (w x h, k) | Processing Time (ms) | Output Time (ms) |
 | ---------- | --------------------- | -------------------- | ---------------- |
-| sprint     | 1024 x 1024, 1000     | 640                  | 49               |
-| resolution | 8192 x 8192, 500      | 9058                 | 273              |
-| abyss      | 2160 x 2160, 50000    | 121586               | 45               |
-| chaos      | 2160 x 2160, 15000    | 36429                | 36               |
-| needle     | 4096 x 4096, 20000    | 69261                | 242              |
-| denormal   | 2160 x 2160, 30000    | 35273                | 51               |
-| universal  | 8192 x 8192, 20000    | 90471                | 1091             |
+| sprint     | 1024 x 1024, 1000     | 482                  | 8                |
+| resolution | 8192 x 8192, 500      | 4774                 | 143              |
+| abyss      | 2160 x 2160, 50000    | 88719                | 17               |
+| chaos      | 2160 x 2160, 15000    | 27852                | 14               |
+| needle     | 4096 x 4096, 20000    | 48420                | 48               |
+| denormal   | 2160 x 2160, 30000    | 25238                | 14               |
+| universal  | 8192 x 8192, 20000    | 63807                | 214              |
 
 #### Parallel Version (OpenMP)
 
 | Case       | T1 Processing (ms) | T2 Processing (ms) | T4 Processing (ms) | T8 Processing (ms) |
 | ---------- | ------------------ | ------------------ | ------------------ | ------------------ |
-| sprint     | 5005               | 305                | 166                | 173                |
-| resolution | 7290               | 4106               | 2277               | 2156               |
-| abyss      | 124454             | 62722              | 34205              | 34490              |
-| chaos      | 37098              | 19968              | 9906               | 9751               |
-| needle     | 65898              | 32962              | 16763              | 19832              |
-| denormal   | 34319              | 16057              | 11607              | 8969               |
-| universal  | 84258              | 45669              | 25374              | 22639              |
+| sprint     | 479                | 228                | 117                | 119                |
+| resolution | 3487               | 1793               | 909                | 913                |
+| abyss      | 88390              | 45372              | 23826              | 24075              |
+| chaos      | 26757              | 13508              | 7067               | 7015               |
+| needle     | 47447              | 24423              | 12611              | 12504              |
+| denormal   | 24746              | 12549              | 6466               | 6499               |
+| universal  | 60188              | 30730              | 15950              | 15930              |
 
-Waktu Output versi paralel berada di rentang yang sama dengan versi serial untuk tiap case, misalnya 18 sampai 22 ms pada sprint dan sekitar 900 sampai 1000 ms pada universal. Ini wajar karena saveJPG berjalan single thread di kedua versi.
+Waktu Output versi paralel berada di rentang yang sama dengan versi serial untuk tiap case, misalnya beberapa milidetik pada sprint dan sekitar ratusan milidetik pada universal. Ini wajar karena saveJPG berjalan single thread di kedua versi.
 
 ### 4.3 Speedup and Efficiency
 
@@ -139,29 +139,29 @@ Speedup sama dengan waktu Processing serial dibagi waktu Processing paralel. Efi
 
 | Case       | S1   | S2   | S4   | S8   | E2   | E4   | E8   |
 | ---------- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
-| sprint     | 0.13 | 2.10 | 3.86 | 3.70 | 1.05 | 0.96 | 0.46 |
-| resolution | 1.24 | 2.21 | 3.98 | 4.20 | 1.10 | 0.99 | 0.53 |
-| abyss      | 0.98 | 1.94 | 3.55 | 3.52 | 0.97 | 0.89 | 0.44 |
-| chaos      | 0.98 | 1.82 | 3.68 | 3.74 | 0.91 | 0.92 | 0.47 |
-| needle     | 1.05 | 2.10 | 4.13 | 3.49 | 1.05 | 1.03 | 0.44 |
-| denormal   | 1.03 | 2.20 | 3.04 | 3.93 | 1.10 | 0.76 | 0.49 |
-| universal  | 1.07 | 1.98 | 3.57 | 4.00 | 0.99 | 0.89 | 0.50 |
+| sprint     | 1.01 | 2.11 | 4.12 | 4.05 | 1.06 | 1.03 | 0.51 |
+| resolution | 1.37 | 2.66 | 5.25 | 5.23 | 1.33 | 1.31 | 0.65 |
+| abyss      | 1.00 | 1.96 | 3.72 | 3.69 | 0.98 | 0.93 | 0.46 |
+| chaos      | 1.04 | 2.06 | 3.94 | 3.97 | 1.03 | 0.99 | 0.50 |
+| needle     | 1.02 | 1.98 | 3.84 | 3.87 | 0.99 | 0.96 | 0.48 |
+| denormal   | 1.02 | 2.01 | 3.90 | 3.88 | 1.01 | 0.98 | 0.49 |
+| universal  | 1.06 | 2.08 | 4.00 | 4.01 | 1.04 | 1.00 | 0.50 |
 
 ## 5. Discussion
 
-Hasil terbaik muncul pada case dengan beban timpang. Abyss dan needle pada Tucil 1 yang hanya mencapai 1.10x dan 1.06x dengan 4 proses MPI kini mencapai 3.55x dan 4.13x dengan 4 thread. Penyebabnya adalah granularity pembagian. MPI memakai blok baris statis sehingga satu proses menanggung hampir seluruh piksel interior yang mahal, sedangkan OpenMP di sini memakai round robin per baris sehingga baris mahal tersebar merata ke semua thread. Perbedaan ini menjadi pembeda utama laporan karena menunjukkan nilai penjadwalan, bukan sekadar kemampuan jalan paralel.
+Hasil terbaik muncul pada case dengan beban timpang. Abyss dan needle pada Tucil 1 yang hanya mencapai 1.10x dan 1.06x dengan 4 proses MPI kini mencapai 3.72x dan 3.84x dengan 4 thread. Penyebabnya adalah granularity pembagian. MPI memakai blok baris statis sehingga satu proses menanggung hampir seluruh piksel interior yang mahal, sedangkan OpenMP di sini memakai round robin per baris sehingga baris mahal tersebar merata ke semua thread. Perbedaan ini menjadi pembeda utama laporan karena menunjukkan nilai penjadwalan, bukan sekadar kemampuan jalan paralel.
 
-Pada T8 speedup berhenti naik dan efisiensi jatuh ke sekitar 0.5. Penyebabnya adalah container hanya punya 4 CPU sehingga 8 thread saling berebut inti yang sama. Penurunan ini adalah oversubscription dan bukan kegagalan dari proses paralelisasi. Pola needle yang melambat dari T4 ke T8 memperkuat bacaan ini.
+Pada T8 speedup umumnya berhenti naik dan efisiensi jatuh ke sekitar 0.5. Penyebabnya adalah container hanya punya 4 CPU sehingga 8 thread saling berebut inti yang sama. Gejala ini adalah oversubscription dan bukan kegagalan dari proses paralelisasi.
 
 Waktu Output stabil di semua konfigurasi dan menegaskan keputusan untuk tidak memparalelkan saveJPG. Satu catatan untuk metode yang diterapkan di sini adalah tiap sel dengan beban komputasi yang berat hanya diukur satu kali karena durasinya panjang, sehingga angka abyss dan universal memuat varians mesin yang tidak dirata-ratakan.
 
 ## 6. Conclusion
 
-Paralelisasi OpenMP efektif dan mempercepat seluruh 7 case pada 4 thread dengan speedup 3.04x sampai 4.13x dan efisiensi 0.76 sampai 1.03. Kebenaran terjaga penuh karena 28 citra paralel identik secara byte dengan citra serial. Imbalan kecepatan dibayar dengan biaya fork join yang terlihat jelas pada case kecil dan thread tunggal, plus kebutuhan menjaga mesin tetap idle selama pengukuran.
+Paralelisasi OpenMP efektif dan mempercepat seluruh 7 case pada 4 thread dengan speedup 3.72x sampai 5.25x dan efisiensi 0.93 sampai 1.31. Kebenaran terjaga penuh karena 28 citra paralel identik secara byte dengan citra serial. Imbalan kecepatan dibayar dengan biaya fork join dan kebutuhan menjaga mesin tetap idle selama pengukuran.
 
 ## 7. Additional Notes
 
-Perbandingan dengan angka Tucil 1 pada 4 worker menunjukkan OpenMP unggul jauh pada case timpang dan setara pada case merata. MPI mencapai 3.10x pada sprint, 4.30x pada resolution, 1.10x pada abyss, 3.73x pada chaos, 1.06x pada needle, 3.79x pada denormal, dan 2.09x pada universal. OpenMP mencapai 3.86x, 3.98x, 3.55x, 3.68x, 4.13x, 3.04x, dan 3.57x pada urutan yang sama. Keunggulan abyss dan needle berasal dari distribusi round robin seperti yang dibahas di atas, sedangkan resolution dan denormal sedikit di bawah MPI kemungkinan karena efek cache pada partisi blok yang lebih besar.
+Perbandingan dengan angka Tucil 1 pada 4 worker menunjukkan OpenMP unggul jauh pada case timpang dan setara pada case merata. MPI mencapai 3.10x pada sprint, 4.30x pada resolution, 1.10x pada abyss, 3.73x pada chaos, 1.06x pada needle, 3.79x pada denormal, dan 2.09x pada universal. OpenMP mencapai 4.12x, 5.25x, 3.72x, 3.94x, 3.84x, 3.90x, dan 4.00x pada urutan yang sama. Keunggulan abyss dan needle berasal dari distribusi round robin seperti yang dibahas di atas.
 
 Rencana lanjutan yang murah adalah menjalankan matriks schedule lewat OMP_SCHEDULE tanpa kompilasi ulang untuk varian static, dynamic, dan guided pada abyss. Biner sudah mendukung jalurnya lewat schedule(runtime). Langkah yang lebih besar adalah hibrida MPI tambah OpenMP dengan MPI membagi antar node dan OpenMP mengisi core di tiap node, yang relevan untuk Tucil 1 dan menjadi fondasi pola pikir untuk Tucil 4.
 

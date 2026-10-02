@@ -5,6 +5,7 @@
 #include "include/image.h"
 #include "include/palette.h"
 #include "include/scalar.h"
+#include "include/simd.h"
 
 namespace {
 
@@ -24,13 +25,8 @@ Image mandelbrotAVX2(int w, int h, int k, double cR, double cI, double vW) {
     const int groupedWidth = (w / 4) * 4;
 
     for (int y = 0; y < h; ++y) {
-        // S1 reference path. S2 replaces only these four calls with one
-        // computeFourPixels(x, ...) call from include/simd.h.
         for (int x = 0; x < groupedWidth; x += 4) {
-            computePixelScalar(x, y, w, h, k, cR, cI, vW, buffer);
-            computePixelScalar(x + 1, y, w, h, k, cR, cI, vW, buffer);
-            computePixelScalar(x + 2, y, w, h, k, cR, cI, vW, buffer);
-            computePixelScalar(x + 3, y, w, h, k, cR, cI, vW, buffer);
+            computeFourPixels(x, y, w, h, k, cR, cI, vW, buffer);
         }
 
         // Keep the final one to three pixels on the scalar reference path.

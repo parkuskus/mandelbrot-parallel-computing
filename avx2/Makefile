@@ -23,7 +23,6 @@ run: $(TARGET)
 	./$(TARGET) $(W) $(H) $(K) $(CR) $(CI) $(VW) $(OUTDIR)/out.jpg > $(OUTDIR)/out.txt
 
 bench: $(TARGET)
-	@test -x ./benchmark-avx2.sh || (echo "benchmark-avx2.sh will be provided in S3" && exit 1)
 	./benchmark-avx2.sh
 
 clean:

@@ -1,4 +1,5 @@
 NVCC         := nvcc
+NVCCFLAGS    := --fmad=false
 OPENCV_FLAGS := $(shell pkg-config --cflags --libs opencv4)
 
 SRC     := cuda.cu
@@ -17,7 +18,7 @@ all: $(TARGET)
 
 $(TARGET): $(SRC) $(HEADERS)
 	pkg-config --exists opencv4
-	$(NVCC) $(SRC) -o $(TARGET) $(OPENCV_FLAGS)
+	$(NVCC) $(NVCCFLAGS) $(SRC) -o $(TARGET) $(OPENCV_FLAGS)
 
 run: $(TARGET)
 	mkdir -p "$(OUTDIR)"

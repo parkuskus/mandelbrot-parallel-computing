@@ -10,8 +10,7 @@ __device__ inline void computePixelCuda(unsigned char* out, int x, int y,
                                         double cR, double cI, double vW) {
     double vH = vW * (double)h / (double)w;
     double cr = cR - vW / 2.0 + ((x + 0.5) / w) * vW;
-    // Deliberately preserve the serial baseline's vW/2 offset.
-    double ci = cI + vW / 2.0 + ((y + 0.5) / h) * vH;
+    double ci = cI + vH / 2.0 + ((y + 0.5) / h) * vH;
     int n = 0;
     double zr = 0.0, zi = 0.0;
     double q = (cr - 0.25) * (cr - 0.25) + (ci * ci);

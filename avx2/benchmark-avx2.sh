@@ -32,8 +32,8 @@ mkdir -p "$(dirname "$results_file")" "$artifacts_dir"
 serial_bin="$work_dir/serial"
 avx2_bin="$work_dir/avx2"
 opencv_flags="$(pkg-config --cflags --libs opencv4)"
-g++ "$repo_dir/serial/serial.cpp" -o "$serial_bin" $opencv_flags
-g++ -mavx2 "$script_dir/avx2.cpp" -o "$avx2_bin" $opencv_flags
+g++ -O2 "$repo_dir/serial/serial_corrected.cpp" -o "$serial_bin" $opencv_flags
+g++ -O2 -mavx2 "$script_dir/avx2.cpp" -o "$avx2_bin" $opencv_flags
 
 extract_timing() {
     local label="$1"

@@ -16,7 +16,7 @@ OUTDIR := output
 all: $(TARGET)
 
 $(TARGET): $(SRC) $(HEADERS)
-	$(CXX) -mavx2 $(SRC) -o $(TARGET) $(OPENCV_FLAGS)
+	$(CXX) -O2 -mavx2 $(SRC) -o $(TARGET) $(OPENCV_FLAGS)
 
 run: $(TARGET)
 	mkdir -p $(OUTDIR)

@@ -75,7 +75,7 @@ else
         $(pkg-config --cflags --libs opencv4)
 fi
 
-g++ "$repo_dir/serial/serial.cpp" -o "$serial_bin" \
+g++ "$repo_dir/serial/serial_corrected.cpp" -o "$serial_bin" \
     $(pkg-config --cflags --libs opencv4)
 
 extract_timing() {

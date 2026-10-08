@@ -38,7 +38,7 @@ mkdir -p "$(dirname "$results_file")" "$artifacts_dir"
 serial_bin="$work_dir/serial"
 omp_bin="$work_dir/mp"
 opencv_flags="$(pkg-config --cflags --libs opencv4)"
-g++ "$repo_dir/serial/serial.cpp" -o "$serial_bin" $opencv_flags
+g++ "$repo_dir/serial/serial_corrected.cpp" -o "$serial_bin" $opencv_flags
 g++ "$script_dir/mp.cpp" -fopenmp -o "$omp_bin" $opencv_flags
 
 extract_timing() {

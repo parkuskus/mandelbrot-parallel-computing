@@ -27,9 +27,9 @@ avx2_bin="$work_dir/avx2"
 opencv_flags="$(pkg-config --cflags --libs opencv4)"
 
 printf '%s\n' '=== Compile serial baseline ==='
-g++ "$repo_dir/serial/serial.cpp" -o "$serial_bin" $opencv_flags
+g++ -O2 "$repo_dir/serial/serial_corrected.cpp" -o "$serial_bin" $opencv_flags
 printf '%s\n' '=== Compile AVX2 with the specification command ==='
-g++ -mavx2 "$script_dir/avx2.cpp" -o "$avx2_bin" $opencv_flags
+g++ -O2 -mavx2 "$script_dir/avx2.cpp" -o "$avx2_bin" $opencv_flags
 
 cases=(
     'tail-1|1|2|100|-0.75|0.1|0.1'

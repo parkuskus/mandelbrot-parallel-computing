@@ -189,13 +189,20 @@ for (;;) {
 Pengukuran dilakukan pada AMD Ryzen 9 8945HS (Zen 4, AVX2 + FMA tersedia di
 CPU), WSL2 Ubuntu 24.04.2 LTS (kernel 5.15.167.4, 6 vCPU dan 11 GiB untuk VM, hanya
 1 thread yang dipakai program), GCC 13.3.0, OpenCV 4.6.0. Kedua biner dibangun
-oleh `benchmark-avx2.sh` dengan flag yang sama seperti perintah resmi, tanpa
-flag optimasi:
+oleh benchmark terdahulu sebelum revisi spek 06 Oktober 2026, tanpa flag
+optimasi. Baseline yang digunakan pada pengukuran itu adalah serial dengan
+rumus viewport yang telah diperbaiki:
 
 ```sh
-g++ serial/serial.cpp -o serial `pkg-config --cflags --libs opencv4`
+g++ serial/serial_corrected.cpp -o serial `pkg-config --cflags --libs opencv4`
 g++ -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4`
 ```
+
+Revisi spek kini memperbolehkan `-O2` khusus untuk AVX2. Skrip benchmark dan
+Makefile sekarang menggunakan `-O2` untuk serial dan AVX2 agar perbandingan
+memakai tingkat optimisasi yang sama. Hasil tabel tanpa optimisasi di bawah
+adalah pengukuran terdahulu, sedangkan tabel `-O2` mencatat pengukuran dengan
+flag yang kini diperbolehkan.
 
 Serial dan AVX2 dijalankan bergantian per case pada mesin yang sama, 3 kali
 untuk ketujuh case (3 Oktober 2026, commit `2cdaecb` untuk sumber kode). Nilai
@@ -350,7 +357,7 @@ beberapa store dan load. Versi `-O2` dari sumber yang sama hanya memuat 6.
 Versi serial tanpa `-O` juga menyimpan variabel ke stack, tetapi hanya 8 byte
 per operasi skalar.
 
-Sebagai pembanding, kedua program dikompilasi dengan `-O2` (tanpa `-mfma`,
+Pengukuran `-O2` berikut menggunakan flag yang kini diperbolehkan (tanpa `-mfma`,
 tanpa `-ffast-math`; tetap tidak ada instruksi FMA dan ketujuh citra tetap
 identik dengan serial `-O2`):
 
@@ -365,8 +372,8 @@ identik dengan serial `-O2`):
 | universal  | 28223           | 14568         | 1.94        | 1.71  |
 
 Dengan `-O2`, `r` turun ke sekitar 1.5 dan speedup naik menjadi 2.4x sampai
-2.65x pada case berat. Kernel SIMD-nya sendiri efektif; yang menahan hasil
-resmi adalah kode yang dihasilkan tanpa optimasi. Sisa jarak ke 4x pada `-O2`
+2.65x pada case berat. Kernel SIMD-nya sendiri efektif; build tanpa optimisasi
+menunjukkan dampak kode mesin yang kurang efisien. Sisa jarak ke 4x pada `-O2`
 tidak diukur terpisah. Kandidat penyebabnya adalah rantai dependensi
 `zr -> zr*zr -> newZr` yang latensinya tidak tersembunyi pada satu grup,
 `blendv` dan perbandingan mask tambahan, serta bagian skalar (`cr`, precheck,
@@ -471,7 +478,7 @@ Perintah resmi, dijalankan dari folder `avx2/`:
 
 ```sh
 cd avx2
-g++ -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4`
+g++ -O2 -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4`
 ```
 
 ### 9.3 Eksekusi
@@ -488,7 +495,7 @@ Processing dan Output dalam milidetik. Pada CPU tanpa AVX2 program mencetak
 ### 9.4 Makefile
 
 ```sh
-make          # kompilasi dengan -mavx2, tanpa flag optimasi
+make          # kompilasi dengan -O2 dan -mavx2
 make run      # render kecil 5 x 3 ke output/out.jpg dan output/out.txt
 make bench    # menjalankan benchmark-avx2.sh
 make clean    # menghapus biner dan output/out.*

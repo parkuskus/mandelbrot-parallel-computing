@@ -13,7 +13,7 @@ inline void computeFourPixels(int x, int y, int w, int h, int k,
                               double cR, double cI, double vW,
                               unsigned char* fullBuf) {
     const double vH = vW * static_cast<double>(h) / static_cast<double>(w);
-    const double ci = cI + vW / 2.0 + ((y + 0.5) / h) * vH;
+    const double ci = cI + vH / 2.0 + ((y + 0.5) / h) * vH;
     double cr[4];
     std::int64_t iterations[4] = {};
 

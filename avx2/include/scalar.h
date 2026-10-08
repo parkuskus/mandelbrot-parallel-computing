@@ -13,7 +13,7 @@ inline void computePixelScalar(int x, int y, int w, int h, int k,
                                unsigned char* fullBuf) {
     const double vH = vW * static_cast<double>(h) / static_cast<double>(w);
     const double cr = cR - vW / 2.0 + ((x + 0.5) / w) * vW;
-    const double ci = cI + vW / 2.0 + ((y + 0.5) / h) * vH;
+    const double ci = cI + vH / 2.0 + ((y + 0.5) / h) * vH;
 
     int n = 0;
     double zr = 0.0;

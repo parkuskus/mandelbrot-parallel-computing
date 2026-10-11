@@ -2,6 +2,33 @@
 
 #include <cuda_runtime.h>
 
+// nvcc fuses a*b+c into one FMA in device code by default (--fmad=true), which
+// rounds once where the serial x86 build rounds twice. The _rn intrinsics are
+// never fused, so device arithmetic rounds exactly like the serial program.
+__host__ __device__ inline double mulRn(double a, double b) {
+#ifdef __CUDA_ARCH__
+    return __dmul_rn(a, b);
+#else
+    return a * b;
+#endif
+}
+
+__host__ __device__ inline double addRn(double a, double b) {
+#ifdef __CUDA_ARCH__
+    return __dadd_rn(a, b);
+#else
+    return a + b;
+#endif
+}
+
+__host__ __device__ inline double subRn(double a, double b) {
+#ifdef __CUDA_ARCH__
+    return __dsub_rn(a, b);
+#else
+    return a - b;
+#endif
+}
+
 __host__ __device__ inline void getColorPalete(double t, unsigned char& r,
                                               unsigned char& g, unsigned char& b) {
     double r1, g1, b1, r2, g2, b2, f;
@@ -22,7 +49,7 @@ __host__ __device__ inline void getColorPalete(double t, unsigned char& r,
         r2 = 16;  g2 = 21;  b2 = 3;
         f = (t - 0.75) / 0.25;
     }
-    r = static_cast<unsigned char>(r1 + (r2 - r1) * f);
-    g = static_cast<unsigned char>(g1 + (g2 - g1) * f);
-    b = static_cast<unsigned char>(b1 + (b2 - b1) * f);
+    r = static_cast<unsigned char>(addRn(r1, mulRn(r2 - r1, f)));
+    g = static_cast<unsigned char>(addRn(g1, mulRn(g2 - g1, f)));
+    b = static_cast<unsigned char>(addRn(b1, mulRn(b2 - b1, f)));
 }

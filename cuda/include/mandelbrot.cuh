@@ -8,26 +8,28 @@
 __device__ inline void computePixelCuda(unsigned char* out, int x, int y,
                                         int w, int h, int k,
                                         double cR, double cI, double vW) {
+    // Every product that feeds an add/sub uses mulRn/addRn/subRn (palette.cuh)
+    // so nvcc cannot fuse it into an FMA; evaluation order matches serial.
     double vH = vW * (double)h / (double)w;
-    double cr = cR - vW / 2.0 + ((x + 0.5) / w) * vW;
-    double ci = cI + vH / 2.0 + ((y + 0.5) / h) * vH;
+    double cr = addRn(cR - vW / 2.0, mulRn((x + 0.5) / w, vW));
+    double ci = addRn(cI + vH / 2.0, mulRn((y + 0.5) / h, vH));
     int n = 0;
     double zr = 0.0, zi = 0.0;
-    double q = (cr - 0.25) * (cr - 0.25) + (ci * ci);
-    if (q * (q + (cr - 0.25)) <= 0.25 * (ci * ci)) {
+    double q = addRn(mulRn(cr - 0.25, cr - 0.25), mulRn(ci, ci));
+    if (mulRn(q, q + (cr - 0.25)) <= mulRn(0.25, mulRn(ci, ci))) {
         n = k;
-    } else if ((cr + 1.0) * (cr + 1.0) + (ci * ci) <= 0.0625) {
+    } else if (addRn(mulRn(cr + 1.0, cr + 1.0), mulRn(ci, ci)) <= 0.0625) {
         n = k;
     }
-    while (zr*zr + zi*zi <= 4.0 && n < k) {
-        double temp = zr*zr - zi*zi + cr;
-        zi = 2.0 * zr * zi + ci;
+    while (addRn(mulRn(zr, zr), mulRn(zi, zi)) <= 4.0 && n < k) {
+        double temp = addRn(subRn(mulRn(zr, zr), mulRn(zi, zi)), cr);
+        zi = addRn(mulRn(mulRn(2.0, zr), zi), ci);
         zr = temp;
         ++n;
     }
     unsigned char r = 0, g = 0, b = 0;
     if (n < k) {
-        double abs_z = std::sqrt(zr * zr + zi * zi);
+        double abs_z = std::sqrt(addRn(mulRn(zr, zr), mulRn(zi, zi)));
         double s = (double)n - std::log2(std::log(abs_z)) + 4.0;
         double t = std::pow(std::log(1.0 + s) / std::log(1.0 + k), 0.5);
         // Equivalent to serial's min(1, max(0, t)), including its NaN behavior.

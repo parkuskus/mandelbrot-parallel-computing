@@ -77,7 +77,7 @@ for test_case in "${cases[@]}"; do
     printf 'SHA-256 match: yes (%s)\n' "$serial_sha"
     printf 'Processing serial=%s ms cuda=%s ms | Output serial=%s ms cuda=%s ms | speedup=%s\n' \
         "$sp" "$cp" "$so" "$co" \
-        "$(awk -v s="$sp" -v c="$cp" 'BEGIN { if (c > 0) printf "%.2fx", s / c; else print "n/a (<1 ms)" }')"
+        "$(awk -v s="$sp" -v c="$cp" 'BEGIN { if (s > 0 && c > 0) printf "%.2fx", s / c; else print "n/a (<1 ms)" }')"
 done
 
 printf '\n%s\n' '=== CUDA kernel (include/mandelbrot.cuh) ==='

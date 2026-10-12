@@ -30,6 +30,7 @@ _deps/
 
 # Extra folder
 /extra/
+.DS_Store
 
 # Tucil build outputs (jangan commit biner)
 /open_mpi/mpi
@@ -39,3 +40,7 @@ _deps/
 /avx2/output/benchmark/
 /avx2/output/out.jpg
 /avx2/output/out.txt
+/cuda/cuda
+/cuda/output/benchmark/
+/cuda/output/out.jpg
+/cuda/output/out.txt

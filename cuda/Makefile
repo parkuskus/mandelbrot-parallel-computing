@@ -28,7 +28,10 @@ run: $(TARGET)
 bench: $(TARGET)
 	bash ./benchmark-cuda.sh
 
+verify:
+	bash ./verify-release.sh
+
 clean:
 	rm -f $(TARGET)
 
-.PHONY: all run bench clean
+.PHONY: all run bench verify clean

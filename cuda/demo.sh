@@ -4,12 +4,20 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "$script_dir/.." && pwd)"
 
-for command_name in git nvcc g++ pkg-config sha256sum awk; do
+for command_name in git nvcc g++ pkg-config awk; do
     command -v "$command_name" >/dev/null 2>&1 || {
         echo "Error: required command '$command_name' was not found." >&2
         exit 1
     }
 done
+if command -v sha256sum >/dev/null 2>&1; then
+    sha256() { sha256sum "$1" | awk '{print $1}'; }
+elif command -v shasum >/dev/null 2>&1; then
+    sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
+else
+    echo "Error: neither sha256sum nor shasum was found." >&2
+    exit 1
+fi
 pkg-config --exists opencv4 || {
     echo "Error: OpenCV 4 development files were not found by pkg-config." >&2
     exit 1
@@ -48,10 +56,10 @@ cases=(
     'small-5x3|5|3|100|-0.75|0.1|0.1'
     'small-7x5|7|5|100|-0.75|0.1|0.1'
     'block-edge-16x9|16|9|100|-0.75|0.1|0.1'
-    'block-edge-17x33|17|33|200|-0.75|0.0|3.0'
+    'block-edge-17x33|17|33|200|-0.75|0.0|2.0'
     'k-1|7|5|1|-0.75|0.1|0.1'
     'interior|9|5|500|0.0|0.0|0.01'
-    'exterior|9|5|500|3.0|3.0|0.1'
+    'exterior|9|5|500|2.0|2.0|0.1'
     'sprint|1024|1024|1000|-0.75|0.1|0.1'
     'chaos|2160|2160|15000|-0.7436438870371587|0.13182590420531197|0.0000000005'
 )
@@ -64,8 +72,8 @@ for test_case in "${cases[@]}"; do
     if [[ "$w" -ge 1000 ]]; then
         cat "$work_dir/$label-serial.txt" "$work_dir/$label-cuda.txt"
     fi
-    serial_sha="$(sha256sum "$work_dir/$label-serial.jpg" | awk '{print $1}')"
-    cuda_sha="$(sha256sum "$work_dir/$label-cuda.jpg" | awk '{print $1}')"
+    serial_sha="$(sha256 "$work_dir/$label-serial.jpg")"
+    cuda_sha="$(sha256 "$work_dir/$label-cuda.jpg")"
     if [[ "$serial_sha" != "$cuda_sha" ]]; then
         echo "Correctness failure: $label output differs from serial." >&2
         echo "  serial $serial_sha" >&2

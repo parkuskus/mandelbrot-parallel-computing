@@ -61,8 +61,12 @@ int main(int argc, char* argv[]) {
         const int w = parseInt(argv[1]), h = parseInt(argv[2]), k = parseInt(argv[3]);
         const double cR = parseDouble(argv[4]), cI = parseDouble(argv[5]), vW = parseDouble(argv[6]);
         const std::string outputFile = argv[7];
-        if (w <= 0 || h <= 0 || k <= 0 || vW <= 0.0)
-            throw std::invalid_argument("w, h, k, vW must be > 0");
+        if (w <= 0 || h <= 0 || k <= 0)
+            throw std::invalid_argument("w, h, and k must be > 0");
+        if (cR < -2.0 || cR > 2.0 || cI < -2.0 || cI > 2.0)
+            throw std::invalid_argument("cR and cI must be in [-2, 2]");
+        if (vW <= 0.0 || vW > 2.25)
+            throw std::invalid_argument("vW must be in (0, 2.25]");
         if (outputFile.empty()) throw std::invalid_argument("output filename must not be empty");
 
         int deviceCount = 0;
